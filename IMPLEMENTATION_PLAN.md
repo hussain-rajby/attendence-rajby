@@ -186,20 +186,20 @@ flowchart LR
 
 ### Phase 1: Bare-Minimum Prototype — Shared Core & CCTV Detection Engine *(ACTIVE)*
 
-- [ ] `pyproject.toml` — Python `>=3.12,<3.13`, hatchling packages `["shared", "engine"]`, exact pins (`onnxruntime-openvino==1.24.1`, `openvino==2025.4.1`, `ultralytics>=8.4.0`, `bcrypt>=4.0.0,<4.1.0`, `passlib[bcrypt]>=1.7.4`, etc.).
-- [ ] `.env.example` — hardware-matched defaults (`MSSQL_HOST=192.168.10.8`, `MSSQL_DATABASE=OMS`, `DATA_DIR=./data`, `YOLO_MODEL=yolo26n.pt`, `YOLO_IMGSZ=480`, `YOLO_DEVICE=GPU`, `FACE_DEVICE=CPU`, `SIMILARITY_THRESHOLD=0.42`, `MIN_FACE_SIZE=60`, `TARGET_FPS=8`, `PREVIEW_FPS=6`, `ENABLE_LIVE_PREVIEW=true`, `DEDUP_MODE=cooldown`, `EVENT_DEDUP_SEC=30`, `SNAPSHOT_STORAGE=sql`, `RTSP_URLS=`).
-- [ ] `data/.gitkeep` & `README.md` — concise Phase 1 setup, `--no-db` / `--dry-run` smoke-test commands, and two-machine Git workflow.
-- [ ] `shared/__init__.py` — package version marker.
-- [ ] `shared/config.py` — `pydantic-settings` `Settings` resolving `.env` from CWD or repo root; `DATA_DIR` path properties (`employees`, `snapshots`, `previews`, `ov_cache`, `ov_cache/insightface`, `employee_db.npz`) and `ensure_data_dirs()`.
-- [ ] `shared/db.py` — `detect_odbc_driver()`, thread-safe `db_cursor()`, idempotent `init_db()` (full OMS schema), and minimal Phase 1 helpers (`list_cameras`, `upsert_employee`, `insert_attendance_log`, `get_logged_emp_ids_for_date`).
-- [ ] `shared/embedder.py` — Windows `ctypes.CDLL` OpenVINO DLL preload before `onnxruntime`, `sanitize_emp_id()`, `sanitize_safe_id()`, `FaceEmbedder` (`buffalo_l` + CLAHE + quality check + L2 norm), and thread-safe atomic `.npz` store (`employee_db.<pid>.<tid>.tmp.npz` → `atomic_replace`).
-- [ ] `shared/storage.py` — `atomic_replace()` (retrying `WinError 5/32`), JPEG resize/encode helpers (`256px` Q80 avatars, `160px` Q75 snapshots), `write_preview_frame()` (`DATA_DIR/previews/{camera_id}.jpg`), and `sql` / `disk` / `s3` snapshot storage.
-- [ ] `engine/__init__.py` — package marker.
-- [ ] `engine/detector.py` — `ensure_openvino_model()` (caches FP16 IR under `DATA_DIR/ov_cache/`), `IoUTracker`, and `PersonDetector` (`GPU` with automatic `CPU` fallback).
-- [ ] `engine/recognizer.py` — `FaceRecognizer` with 3s `st_mtime` NPZ hot-reload, positive-match track lock + `0.5s` retry backoff on blurry/small faces, cosine similarity matching, and `cooldown` / `daily` deduplication.
-- [ ] `engine/main.py` — sets `OPENCV_FFMPEG_CAPTURE_OPTIONS` TCP flags before `import cv2`, supports `--dry-run` (skips SQL, reads `RTSP_URLS`, prints matches, writes preview JPEGs), runs per-camera daemon threads with reconnect backoff (`1s → 30s`), crops padded upper 60% person ROI, writes throttled `PREVIEW_FPS` annotated previews, drains bounded writer queue (`maxsize=500`), handles `SIGINT`/`SIGTERM`.
-- [ ] `engine/cli_enroll.py` — batch CLI enrollment (`--input`, `--department`, `--designation`, `--shift-id`, `--no-db`) supporting flat `<emp_id>.<ext>` files and nested `<emp_id>/*` folders with `sanitize_emp_id()` and summary report.
-- [ ] **Phase 1 Gate & Git Commit:** `py_compile` all Python files, verify import-order guards, commit to `main` (`feat(phase1): add shared core and CCTV detection engine prototype`).
+- [x] `pyproject.toml` — Python `>=3.12,<3.13`, hatchling packages `["shared", "engine"]`, exact pins (`onnxruntime-openvino==1.24.1`, `openvino==2025.4.1`, `ultralytics>=8.4.0`, `bcrypt>=4.0.0,<4.1.0`, `passlib[bcrypt]>=1.7.4`, etc.).
+- [x] `.env.example` — hardware-matched defaults (`MSSQL_HOST=192.168.10.8`, `MSSQL_DATABASE=OMS`, `DATA_DIR=./data`, `YOLO_MODEL=yolo26n.pt`, `YOLO_IMGSZ=480`, `YOLO_DEVICE=GPU`, `FACE_DEVICE=CPU`, `SIMILARITY_THRESHOLD=0.42`, `MIN_FACE_SIZE=60`, `TARGET_FPS=8`, `PREVIEW_FPS=6`, `ENABLE_LIVE_PREVIEW=true`, `DEDUP_MODE=cooldown`, `EVENT_DEDUP_SEC=30`, `SNAPSHOT_STORAGE=sql`, `RTSP_URLS=`).
+- [x] `data/.gitkeep` & `README.md` — concise Phase 1 setup, `--no-db` / `--dry-run` smoke-test commands, and two-machine Git workflow.
+- [x] `shared/__init__.py` — package version marker.
+- [x] `shared/config.py` — `pydantic-settings` `Settings` resolving `.env` from CWD or repo root; `DATA_DIR` path properties (`employees`, `snapshots`, `previews`, `ov_cache`, `ov_cache/insightface`, `employee_db.npz`) and `ensure_data_dirs()`.
+- [x] `shared/db.py` — `detect_odbc_driver()`, thread-safe `db_cursor()`, idempotent `init_db()` (full OMS schema), and minimal Phase 1 helpers (`list_cameras`, `upsert_employee`, `insert_attendance_log`, `get_logged_emp_ids_for_date`).
+- [x] `shared/embedder.py` — Windows `ctypes.CDLL` OpenVINO DLL preload before `onnxruntime`, `sanitize_emp_id()`, `sanitize_safe_id()`, `FaceEmbedder` (`buffalo_l` + CLAHE + quality check + L2 norm), and thread-safe atomic `.npz` store (`employee_db.<pid>.<tid>.tmp.npz` → `atomic_replace`).
+- [x] `shared/storage.py` — `atomic_replace()` (retrying `WinError 5/32`), JPEG resize/encode helpers (`256px` Q80 avatars, `160px` Q75 snapshots), `write_preview_frame()` (`DATA_DIR/previews/{camera_id}.jpg`), and `sql` / `disk` / `s3` snapshot storage.
+- [x] `engine/__init__.py` — package marker.
+- [x] `engine/detector.py` — `ensure_openvino_model()` (caches FP16 IR under `DATA_DIR/ov_cache/`), `IoUTracker`, and `PersonDetector` (`GPU` with automatic `CPU` fallback).
+- [x] `engine/recognizer.py` — `FaceRecognizer` with 3s `st_mtime` NPZ hot-reload, positive-match track lock + `0.5s` retry backoff on blurry/small faces, cosine similarity matching, and `cooldown` / `daily` deduplication.
+- [x] `engine/main.py` — sets `OPENCV_FFMPEG_CAPTURE_OPTIONS` TCP flags before `import cv2`, supports `--dry-run` (skips SQL, reads `RTSP_URLS`, prints matches, writes preview JPEGs), runs per-camera daemon threads with reconnect backoff (`1s → 30s`), crops padded upper 60% person ROI, writes throttled `PREVIEW_FPS` annotated previews, drains bounded writer queue (`maxsize=500`), handles `SIGINT`/`SIGTERM`.
+- [x] `engine/cli_enroll.py` — batch CLI enrollment (`--input`, `--department`, `--designation`, `--shift-id`, `--no-db`) supporting flat `<emp_id>.<ext>` files and nested `<emp_id>/*` folders with `sanitize_emp_id()` and summary report.
+- [x] **Phase 1 Gate & Git Commit:** `py_compile` all Python files, verify import-order guards, commit to `main` (`feat(phase1): add shared core and CCTV detection engine prototype`).
 
 ### Phase 2: FastAPI Backend & Native Windows Deployment *(DEFERRED)*
 
